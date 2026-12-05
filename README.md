@@ -399,7 +399,7 @@ Keep the host tab in the foreground: browsers throttle timers in background tabs
 
 ## Deploying to GitHub Pages
 
-The workflow in `.github/workflows/deploy.yml` builds the site and publishes `dist/` on every push to `main`.
+The workflow in `.github/workflows/deploy.yml` builds the site, publishes `dist/`, and then smoke tests what actually went live. `scripts/smoke.mjs` fetches the published landing and app pages, follows every script they reference, and fails the run if a page is missing, a bundle is not served as JavaScript, or the app bundle is not SokeriPeer's. A deployment that serves a 404 or a stale build therefore shows up as a red workflow instead of a broken link.
 
 ```yaml
 on:
@@ -415,6 +415,12 @@ To enable it in a fork:
 3. The site appears at `https://<user>.github.io/SokeriPeer/`.
 
 No secrets are required. The build is static: no server runtime, no environment variables.
+
+The same check runs locally in a couple of seconds:
+
+```bash
+node scripts/smoke.mjs https://<user>.github.io/SokeriPeer/
+```
 
 ---
 
