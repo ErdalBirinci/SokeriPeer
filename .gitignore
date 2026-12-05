@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tmp/
+.freebuff/
+*.local
+.DS_Store
+Thumbs.db

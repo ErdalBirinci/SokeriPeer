@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SokeriPeer — Follow glucose without the cloud</title>
+    <meta
+      name="description"
+      content="SokeriPeer streams continuous glucose readings between two browsers over an end-to-end encrypted WebRTC tunnel. No account, no cloud database, one-time pairing code."
+    />
+    <meta name="theme-color" content="#FBF7F0" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="SokeriPeer — Follow glucose without the cloud" />
+    <meta
+      property="og:description"
+      content="A serverless, end-to-end encrypted WebRTC bridge for live CGM following. Pair two browsers with a one-time code."
+    />
+    <meta property="og:image" content="https://erdalbirinci.github.io/SokeriPeer/media/hero.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" src="/src/landing.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav" id="nav">
+      <div class="nav__inner">
+        <a class="brand" href="./index.html" aria-label="SokeriPeer home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="25" cy="32" r="9.5" stroke="#F6EEE3" stroke-width="3.2" />
+              <circle cx="39" cy="32" r="9.5" stroke="#E4592F" stroke-width="3.2" />
+            </svg>
+          </span>
+          SokeriPeer
+        </a>
+
+        <nav class="nav__links" aria-label="Primary">
+          <a href="#problem">Why</a>
+          <a href="#how">How it works</a>
+          <a href="#security">Security</a>
+          <a href="#compare">Compare</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav__actions">
+          <a class="btn btn--ghost" href="./app.html#follow">Follow someone</a>
+          <a class="btn btn--primary" href="./app.html#share">Share glucose</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__grid" aria-hidden="true"></div>
+
+        <div class="hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow">Peer-to-peer · end-to-end encrypted</p>
+            <h1>Follow glucose <em>without</em> the cloud.</h1>
+            <p class="lede">
+              SokeriPeer streams CGM readings from one browser to another through an encrypted
+              WebRTC tunnel. No account, no Nightscout, no server holding your family's data.
+            </p>
+
+            <div class="hero__cta">
+              <a class="btn btn--primary btn--lg" href="./app.html#share">
+                Start a session
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 8h10M9 4l4 4-4 4"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </a>
+              <a class="btn btn--ghost btn--lg" href="#how">See how it works</a>
+            </div>
+
+            <ul class="trust">
+              <li>Serverless</li>
+              <li>One-time pairing code</li>
+              <li>Nothing stored</li>
+            </ul>
+            <p class="hero__note">Free, open source, and built for the people who watch the number.</p>
+          </div>
+
+          <div class="hero__visual">
+            <div class="device" role="img" aria-label="Phone screen showing a followed glucose value of 124 mg/dL with a rising trend">
+              <div class="device__frame">
+                <div class="device__top">
+                  <span class="device__live"><i></i>Live · direct</span>
+                  <span class="device__e2e">
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.3" />
+                      <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.3" />
+                    </svg>
+                    E2E
+                  </span>
+                </div>
+
+                <p class="device__who">Following <strong>Emma</strong></p>
+                <div class="device__reading">
+                  <span class="device__value">124</span>
+                  <span class="device__unit">mg/dL</span>
+                  <span class="device__arrow">↗</span>
+                </div>
+                <p class="device__delta">+8 mg/dL since the last reading · trending up</p>
+
+                <svg class="device__chart" viewBox="0 0 300 96" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="devFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#D9502B" stop-opacity="0.18" />
+                      <stop offset="100%" stop-color="#D9502B" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="0" y="34" width="300" height="40" fill="#256B53" fill-opacity="0.06" />
+                  <line x1="0" y1="34" x2="300" y2="34" stroke="#256B53" stroke-opacity="0.18" stroke-dasharray="3 4" />
+                  <line x1="0" y1="74" x2="300" y2="74" stroke="#D9502B" stroke-opacity="0.16" stroke-dasharray="3 4" />
+                  <path
+                    d="M0 76 L20 74 L40 70 L60 71 L80 64 L100 60 L120 62 L140 55 L160 52 L180 47 L200 49 L220 42 L240 44 L260 38 L280 33 L300 30 L300 96 L0 96 Z"
+                    fill="url(#devFill)"
+                  />
+                  <path
+                    d="M0 76 L20 74 L40 70 L60 71 L80 64 L100 60 L120 62 L140 55 L160 52 L180 47 L200 49 L220 42 L240 44 L260 38 L280 33 L300 30"
+                    stroke="#D9502B"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="300" cy="30" r="3.4" fill="#D9502B" stroke="#fff" stroke-width="2" />
+                </svg>
+
+                <div class="device__tir">
+                  <span class="in"></span>
+                  <span class="high"></span>
+                  <span class="low"></span>
+                </div>
+                <div class="device__foot">
+                  <span>In range 78% · 24 readings</span>
+                  <span>Updated 3 s ago</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="float-card float-card--qr" aria-hidden="true">
+              <svg class="float-card__qr" viewBox="0 0 29 29" fill="#16120E">
+                <path
+                  d="M0 0h7v7H0zM1.5 1.5h4v4h-4zM22 0h7v7h-7zM23.5 1.5h4v4h-4zM0 22h7v7H0zM1.5 23.5h4v4h-4zM10 0h2v2h-2zM14 0h3v2h-3zM10 4h3v2h-3zM15 4h2v2h-2zM10 8h2v3h-2zM14 8h3v3h-3zM18 8h2v2h-2zM0 10h3v2H0zM4 10h2v3H4zM0 14h2v3H0zM3 14h4v2H3zM18 12h3v3h-3zM23 10h2v2h-2zM26 12h3v2h-3zM10 13h2v2h-2zM13 14h3v2h-3zM8 18h3v2H8zM12 18h2v3h-2zM16 18h3v2h-3zM20 16h2v3h-2zM23 18h3v2h-3zM26 16h3v3h-3zM18 22h3v2h-3zM22 22h2v3h-2zM25 22h4v2h-4zM10 24h4v2h-4zM16 26h3v3h-3zM20 26h5v3h-5zM9 27h3v2H9z"
+                />
+              </svg>
+              <div>
+                <strong>One-time code</strong>
+                <span>Scan to pair</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="statbar">
+          <div class="statbar__item">
+            <b>0</b>
+            <span>cloud databases</span>
+          </div>
+          <div class="statbar__item">
+            <b>256-bit</b>
+            <span>AES session keys</span>
+          </div>
+          <div class="statbar__item">
+            <b>~5 s</b>
+            <span>default refresh</span>
+          </div>
+          <div class="statbar__item">
+            <b>MIT</b>
+            <span>open source licence</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="problem">
+        <div class="container">
+          <div class="section__head reveal">
+            <p class="eyebrow">The trade-off</p>
+            <h2>Following someone shouldn't mean uploading their body to a server.</h2>
+            <p>
+              Remote glucose monitoring usually trades privacy for convenience: every reading is
+              relayed through infrastructure you neither own nor audit.
+            </p>
+          </div>
+
+          <div class="problem-grid">
+            <article class="pcard reveal">
+              <span class="pcard__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <h3>The cloud is the middleman</h3>
+              <p>
+                Nightscout, vendor follow apps and DIY bridges all relay each reading through a
+                server. It works, but your family's numbers live somewhere you cannot see.
+              </p>
+            </article>
+
+            <article class="pcard reveal">
+              <span class="pcard__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3.5" y="4" width="17" height="7" rx="2" stroke="currentColor" stroke-width="1.5" />
+                  <rect x="3.5" y="13" width="17" height="7" rx="2" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M7 7.5h.01M7 16.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h3>Accounts, tokens and upkeep</h3>
+              <p>
+                Self-hosting means a VPS, TLS certificates, API secrets, backups and updates —
+                forever. Most families just want the number on a second phone.
+              </p>
+            </article>
+
+            <article class="pcard pcard--accent reveal">
+              <span class="pcard__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 7.5C4 6.1 5.1 5 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="1.5" />
+                  <path d="M8 10h8M8 13.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+              </span>
+              <h3>History outlives the moment</h3>
+              <p>
+                A school day, a night shift, a low at 3 a.m. — historic traces stay in databases
+                long after the moment that needed them has passed.
+              </p>
+            </article>
+          </div>
+
+          <p class="hero__note" style="text-align: center; margin-top: 28px">
+            SokeriPeer inverts the model: the two browsers talk directly, and the only copy of the
+            stream is the one in memory.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--tint" id="how">
+        <div class="container">
+          <div class="section__head section__head--center reveal">
+            <p class="eyebrow">How it works</p>
+            <h2>Pair once. Then it's just two devices.</h2>
+            <p>
+              The only thing you exchange by hand is a compressed, single-use code. It carries
+              public keys and connection details — never readings.
+            </p>
+          </div>
+
+          <div class="steps-grid">
+            <article class="hstep reveal">
+              <span class="hstep__num">01</span>
+              <h3>Create a one-time key</h3>
+              <p>
+                On the device with the readings, pick a source and tap create. SokeriPeer generates
+                an ephemeral ECDH key pair and a QR code that expires with the session.
+              </p>
+              <div class="hstep__visual">
+                <div class="mini-qr" data-mini-qr aria-hidden="true"></div>
+              </div>
+            </article>
+
+            <article class="hstep reveal">
+              <span class="hstep__num">02</span>
+              <h3>Send the invite</h3>
+              <p>
+                The follower opens the link or pastes the code, unlocks with an optional PIN, and
+                sends back a short reply. No account is created at any point.
+              </p>
+              <div class="hstep__visual hstep__visual--code" aria-hidden="true">
+                <div>
+                  SP1g.H4sIAAAAAAACE6tWKkktLlGyUjA0MDAw0lFQKk4t<br />
+                  LlGyUjA0MgSxlXJTS0qLU4tLlGwVlIqTk4tTi0tA<br />
+                  rNScnMS8dMQAmTk5qVYqVgq5iSWpCkWpJRUlqU<br />
+                  AmVDCyMDAAqW4szy8qLgGpBwBLCx8fAAAA<br /><br />
+                  <b>len 612 · gzip · base64url</b>
+                </div>
+              </div>
+            </article>
+
+            <article class="hstep reveal">
+              <span class="hstep__num">03</span>
+              <h3>Verify and follow</h3>
+              <p>
+                Both screens show the same four symbols and six-digit code. Confirm they match and
+                readings start flowing every few seconds, directly.
+              </p>
+              <div class="hstep__visual">
+                <div class="sas-peek" aria-hidden="true">
+                  <span>🦊🐝🌵🎈</span>
+                  <code>481 207</code>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="security">
+        <div class="container">
+          <div class="security">
+            <div class="security__copy reveal">
+              <p class="eyebrow">Security model</p>
+              <h2 class="display" style="font-size: clamp(2.1rem, 3.7vw, 3.1rem); margin-top: 16px">
+                Encrypted twice. <em>Stored never.</em>
+              </h2>
+              <p class="lede" style="margin-top: 16px">
+                WebRTC already forces DTLS on every data channel. SokeriPeer adds an application
+                layer on top, so even a relayed path only ever carries ciphertext.
+              </p>
+
+              <ul class="checklist">
+                <li>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span><strong>DTLS for transport.</strong> Mandatory WebRTC encryption, negotiated on every connection.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span><strong>ECDH P-256 + HKDF-SHA-256.</strong> Each session derives a fresh AES-256-GCM key. Private keys never leave their device.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span><strong>AES-GCM on every message.</strong> Unique nonces and a monotonic counter reject replayed or out-of-order frames.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span><strong>Safety symbols you compare.</strong> Four emoji and six digits derived from both public keys. A man in the middle cannot make them match.</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M4 10.5 8 14.5 16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span><strong>Zero storage.</strong> Readings live in memory, are never written to disk, and disappear with the keys when the session ends.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="receipt reveal" aria-label="Example session receipt">
+              <div class="receipt__head">
+                <span>Session receipt</span>
+                <b>verified direct</b>
+              </div>
+              <dl class="receipt__rows">
+                <div class="receipt__row">
+                  <dt>Transport</dt>
+                  <dd>WebRTC DataChannel</dd>
+                </div>
+                <div class="receipt__row">
+                  <dt>Path</dt>
+                  <dd>browser → browser</dd>
+                </div>
+                <div class="receipt__row">
+                  <dt>Key exchange</dt>
+                  <dd>ECDH P-256 → HKDF</dd>
+                </div>
+                <div class="receipt__row">
+                  <dt>Cipher</dt>
+                  <dd>AES-256-GCM · unique nonce</dd>
+                </div>
+                <div class="receipt__row">
+                  <dt>Verification</dt>
+                  <dd class="receipt__sas">🦊🐝🌵🎈 <span style="font-size: 11px">481 207</span></dd>
+                </div>
+                <div class="receipt__row">
+                  <dt>Session</dt>
+                  <dd>SP-7f3c…a91e · one-time</dd>
+                </div>
+                <div class="receipt__row">
+                  <dt>Storage</dt>
+                  <dd>memory only</dd>
+                </div>
+              </dl>
+              <p class="receipt__foot">
+                Values shown are from a real pairing. Nothing on this screen is uploaded — the
+                receipt exists only in the memory of the two browsers.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight" id="compare">
+        <div class="container">
+          <div class="section__head reveal">
+            <p class="eyebrow">Compare</p>
+            <h2>Where the readings actually go.</h2>
+          </div>
+
+          <div class="compare-wrap reveal">
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="visually-hidden">Criterion</span></th>
+                  <th scope="col">Cloud follow apps</th>
+                  <th scope="col">Self-hosted Nightscout</th>
+                  <th scope="col" class="is-us">SokeriPeer</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Route of a reading</th>
+                  <td>Vendor cloud</td>
+                  <td>Your server</td>
+                  <td class="is-us"><strong>Browser → browser</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">Account required</th>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                  <td class="is-us yes">No</td>
+                </tr>
+                <tr>
+                  <th scope="row">Server to maintain</th>
+                  <td>No — but someone else's</td>
+                  <td>Yes, forever</td>
+                  <td class="is-us yes">No</td>
+                </tr>
+                <tr>
+                  <th scope="row">Operator can read the stream</th>
+                  <td>Yes</td>
+                  <td>Yes</td>
+                  <td class="is-us yes">Never</td>
+                </tr>
+                <tr>
+                  <th scope="row">Stored history</th>
+                  <td>Per vendor policy</td>
+                  <td>Until you delete it</td>
+                  <td class="is-us yes">Nothing stored</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pairing</th>
+                  <td>Email invite</td>
+                  <td>Share URL + token</td>
+                  <td class="is-us"><strong>One-time QR or code</strong></td>
+                </tr>
+                <tr>
+                  <th scope="row">Works without internet</th>
+                  <td class="no">No</td>
+                  <td class="no">No</td>
+                  <td class="is-us yes">On the same network</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <div class="container container--narrow">
+          <div class="section__head section__head--center reveal">
+            <p class="eyebrow">Questions</p>
+            <h2>The honest answers.</h2>
+          </div>
+
+          <div class="faq reveal">
+            <details>
+              <summary>Is SokeriPeer a medical device?</summary>
+              <div class="faq__a">
+                No. It is a transport tool for glucose numbers, not a CGM, an alarm system or a
+                treatment advisor. Browser alarms can be delayed by sleep, tab suspension, network
+                loss or a closed lid. Always keep your CGM's own alarms and confirm treatment
+                decisions with your receiver, meter or clinician.
+              </div>
+            </details>
+            <details>
+              <summary>Where do the readings come from?</summary>
+              <div class="faq__a">
+                This build ships two sources: a local demo sensor (for testing end to end) and
+                manual entry, where you type a value and a trend. Vendor integrations are not
+                bundled. The wire protocol is deliberately small — an encrypted
+                <span class="mono">{ mgdl, trend, at }</span> frame — so a bridge from any CGM
+                pipeline is a few dozen lines.
+              </div>
+            </details>
+            <details>
+              <summary>Does it work when the two devices are on different networks?</summary>
+              <div class="faq__a">
+                Usually, yes. The invite carries ICE candidates gathered from a public STUN server,
+                which lets browsers find a direct path across NATs. <strong>Strict symmetric NATs
+                and some mobile carriers block that path.</strong> SokeriPeer ships without a TURN
+                relay on purpose; you can point it at your own if you need one — even then, the
+                relay only sees ciphertext.
+              </div>
+            </details>
+            <details>
+              <summary>What if someone else gets the pairing code?</summary>
+              <div class="faq__a">
+                The invite is single-use, tied to one ephemeral key pair, and dies when the session
+                ends. Add the optional four-digit PIN and a stranger also needs that. And because
+                both screens show the same four symbols derived from both public keys, an
+                intercepted or substituted code cannot pass verification.
+              </div>
+            </details>
+            <details>
+              <summary>What is stored on the devices?</summary>
+              <div class="faq__a">
+                Only display preferences — unit and alert thresholds — in
+                <span class="mono">localStorage</span>. Readings, keys and session identifiers are
+                memory-only. Ending the session drops the keys and every reading; closing the tab
+                does the same.
+              </div>
+            </details>
+            <details>
+              <summary>Why compare emoji instead of trusting the padlock?</summary>
+              <div class="faq__a">
+                Encryption proves the tunnel is private. The symbols prove <em>who</em> is on the
+                other end. They are derived from both public keys, so a substituted key produces a
+                different set of symbols. If the two screens disagree, end the session — that is
+                exactly the attack it is designed to catch.
+              </div>
+            </details>
+            <details>
+              <summary>Does it run on phones?</summary>
+              <div class="faq__a">
+                Yes. Any current Chrome, Edge, Firefox or Safari supports WebRTC data channels, on
+                desktop and mobile. On iOS, keep the viewing tab in the foreground for continuous
+                updates: background tabs may be suspended by the operating system.
+              </div>
+            </details>
+            <details>
+              <summary>Is there a Turkish version?</summary>
+              <div class="faq__a">
+                No. SokeriPeer is English-only by design, and no localisation or translation is
+                offered or planned.
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="cta-band reveal">
+            <h2>Two browsers.<br />One encrypted thread.</h2>
+            <p>
+              Open the app on both devices and pair in under a minute. No sign-up, no tracking, no
+              server to trust.
+            </p>
+            <div class="row">
+              <a class="btn btn--primary btn--lg" href="./app.html#share">Share my glucose</a>
+              <a class="btn btn--ghost btn--lg" href="./app.html#follow">Follow someone</a>
+            </div>
+            <p class="fineprint">Works best in two separate tabs or two devices.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__grid">
+          <div class="footer__brand">
+            <a class="brand" href="./index.html">
+              <span class="brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <circle cx="25" cy="32" r="9.5" stroke="#F6EEE3" stroke-width="3.2" />
+                  <circle cx="39" cy="32" r="9.5" stroke="#E4592F" stroke-width="3.2" />
+                </svg>
+              </span>
+              SokeriPeer
+            </a>
+            <p>
+              A serverless, end-to-end encrypted bridge for live glucose following. Two browsers,
+              one private tunnel.
+            </p>
+          </div>
+
+          <div>
+            <h4>Product</h4>
+            <ul>
+              <li><a href="./app.html#share">Share glucose</a></li>
+              <li><a href="./app.html#follow">Follow someone</a></li>
+              <li><a href="#security">Security model</a></li>
+              <li><a href="#compare">Comparison</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Project</h4>
+            <ul>
+              <li><a href="https://github.com/ErdalBirinci/SokeriPeer">GitHub repository</a></li>
+              <li><a href="https://github.com/ErdalBirinci/SokeriPeer#readme">Documentation</a></li>
+              <li>
+                <a href="https://github.com/ErdalBirinci/SokeriPeer/blob/main/LICENSE">MIT licence</a>
+              </li>
+              <li><a href="https://github.com/ErdalBirinci/SokeriPeer/issues">Report an issue</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4>Built on</h4>
+            <ul>
+              <li>WebRTC data channels</li>
+              <li>Web Crypto · ECDH P-256</li>
+              <li>AES-256-GCM · HKDF-SHA-256</li>
+              <li>Vite + TypeScript, no backend</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer__disclaimer">
+          <p>
+            SokeriPeer is not a medical device and is not affiliated with Dexcom, Abbott,
+            Nightscout or any CGM manufacturer. Do not rely on it for treatment decisions.
+          </p>
+          <p>© <span id="year">2026</span> SokeriPeer · MIT licensed</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

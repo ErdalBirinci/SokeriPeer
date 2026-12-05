@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pair a session — SokeriPeer</title>
+    <meta
+      name="description"
+      content="Create a one-time pairing code and stream glucose readings browser-to-browser over an encrypted WebRTC tunnel."
+    />
+    <meta name="theme-color" content="#FBF7F0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <script type="module" src="/src/app/main.ts"></script>
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="appbar__inner">
+        <a class="brand" href="./index.html" aria-label="SokeriPeer home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <circle cx="25" cy="32" r="9.5" stroke="#F6EEE3" stroke-width="3.2" />
+              <circle cx="39" cy="32" r="9.5" stroke="#E4592F" stroke-width="3.2" />
+            </svg>
+          </span>
+          SokeriPeer
+        </a>
+
+        <div class="appbar__status">
+          <span class="status" id="conn-pill" data-state="idle">
+            <span class="status__dot" aria-hidden="true"></span>
+            <span id="conn-text">Not paired</span>
+          </span>
+          <a class="btn btn--quiet btn--sm" href="./index.html#security">Security</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <!-- ---------------------------------------------------------- choose -->
+      <section id="view-choose" class="choose" aria-labelledby="choose-title">
+        <p class="eyebrow">Local pairing</p>
+        <h1 id="choose-title">Two devices. <em>One</em> private tunnel.</h1>
+        <p class="lede">
+          Nothing is uploaded. Pick the device that has the readings, then pair it with the person
+          who wants to follow.
+        </p>
+
+        <div class="roles">
+          <button class="role" id="btn-share" type="button">
+            <span class="role__tag">This device has the readings</span>
+            <span class="role__title">Share my glucose <span class="role__arrow">→</span></span>
+            <span class="role__text"
+              >Create a one-time code. Readings stream out every few seconds, encrypted end to
+              end.</span
+            >
+            <span class="role__meta">Host · sends data</span>
+          </button>
+
+          <button class="role" id="btn-follow" type="button">
+            <span class="role__tag">This device follows</span>
+            <span class="role__title">Follow someone <span class="role__arrow">→</span></span>
+            <span class="role__text"
+              >Open the invite you were given and watch the live number, trend and history.</span
+            >
+            <span class="role__meta">Guest · receives data</span>
+          </button>
+        </div>
+
+        <ol class="steps-strip">
+          <li><b>1</b> Create or open an invite</li>
+          <li><b>2</b> Send the one reply code back</li>
+          <li><b>3</b> Compare four symbols</li>
+          <li><b>4</b> Follow live</li>
+        </ol>
+
+        <p class="fineprint">
+          SokeriPeer is a data pipe, not a medical device. The built-in demo sensor generates
+          readings locally so you can test the whole flow on one machine.
+        </p>
+      </section>
+
+      <!-- ------------------------------------------------------------ host -->
+      <section id="view-host" class="flow" aria-labelledby="host-title" hidden>
+        <div class="flow__head">
+          <button class="back" id="host-back" type="button">← Change role</button>
+          <h2 id="host-title" class="display display--sm">Share glucose</h2>
+          <span class="badge" id="host-session-tag" data-tone="muted" hidden>One-time session</span>
+        </div>
+
+        <div class="pair-grid">
+          <div class="stack">
+            <section class="panel" id="host-config">
+              <header class="panel__head">
+                <h3><span class="stepnum">1</span> Session setup</h3>
+              </header>
+
+              <div class="field">
+                <span class="label">Reading source</span>
+                <div class="segmented" role="radiogroup" aria-label="Reading source">
+                  <button
+                    class="segmented__btn is-active"
+                    data-source="demo"
+                    role="radio"
+                    aria-checked="true"
+                    type="button"
+                  >
+                    Demo sensor
+                  </button>
+                  <button
+                    class="segmented__btn"
+                    data-source="manual"
+                    role="radio"
+                    aria-checked="false"
+                    type="button"
+                  >
+                    Manual entry
+                  </button>
+                </div>
+                <p class="note" id="host-source-note">
+                  A local simulator produces plausible readings. Nothing leaves this browser until
+                  you pair.
+                </p>
+              </div>
+
+              <div class="field-grid">
+                <div class="field">
+                  <label class="label" for="host-name">Display name <span class="hint">optional</span></label>
+                  <input
+                    class="input"
+                    id="host-name"
+                    maxlength="24"
+                    placeholder="e.g. Emma"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="field">
+                  <label class="label" for="host-interval">Update interval</label>
+                  <select class="input" id="host-interval">
+                    <option value="3000">Every 3 s</option>
+                    <option value="5000" selected>Every 5 s</option>
+                    <option value="10000">Every 10 s</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="check" for="host-pin-toggle">
+                  <input type="checkbox" id="host-pin-toggle" />
+                  <span>Require a 4-digit pairing PIN</span>
+                </label>
+                <input
+                  class="input input--pin"
+                  id="host-pin"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="4"
+                  placeholder="••••"
+                  aria-label="Pairing PIN"
+                  hidden
+                />
+              </div>
+
+              <button class="btn btn--primary btn--block" id="host-create" type="button">
+                Create one-time pairing code
+              </button>
+              <p class="error" id="host-config-error" role="alert" hidden></p>
+            </section>
+
+            <section class="panel" id="host-invite" hidden>
+              <header class="panel__head">
+                <h3><span class="stepnum">2</span> Send this to your follower</h3>
+                <span class="badge" data-tone="muted">Single use</span>
+              </header>
+              <p class="panel__text">
+                They open the link or paste the code. It carries public keys and connection
+                details — never a reading. It dies with this session.
+              </p>
+
+              <div class="invite">
+                <div>
+                  <div
+                    class="qr"
+                    id="host-qr"
+                    role="button"
+                    tabindex="0"
+                    aria-label="Open a larger QR code for scanning"
+                    title="Open a larger QR code"
+                  ></div>
+                  <p class="qr-hint">Tap the code to enlarge</p>
+                </div>
+                <div>
+                  <label class="label" for="host-offer-code">Pairing code</label>
+                  <textarea
+                    id="host-offer-code"
+                    class="code"
+                    rows="5"
+                    readonly
+                    spellcheck="false"
+                    aria-label="Pairing code"
+                  ></textarea>
+                  <div class="row">
+                    <button class="btn btn--sm" id="host-copy-link" type="button">Copy link</button>
+                    <button class="btn btn--sm" id="host-copy-code" type="button">Copy code</button>
+                  </div>
+                  <p class="note" id="host-copy-note" role="status"></p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel" id="host-answer-panel" hidden>
+              <header class="panel__head">
+                <h3><span class="stepnum">3</span> Paste their reply</h3>
+              </header>
+              <p class="panel__text">
+                Their device turns the invite into a short reply code. Paste it here to finish the
+                tunnel.
+              </p>
+              <textarea
+                id="host-answer"
+                class="code"
+                rows="4"
+                spellcheck="false"
+                placeholder="SP1g…"
+                aria-label="Reply code from your follower"
+              ></textarea>
+              <div class="row" style="margin-top: 12px">
+                <button class="btn btn--primary" id="host-connect" type="button">Connect</button>
+                <span class="note" id="host-connect-note" role="status"></span>
+              </div>
+              <p class="error" id="host-answer-error" role="alert" hidden></p>
+            </section>
+          </div>
+
+          <aside class="stack">
+            <section class="panel panel--verify" id="host-verify" hidden>
+              <header class="panel__head">
+                <h3>Verify the tunnel</h3>
+                <span class="badge" data-tone="warn" id="host-verify-badge">Unverified</span>
+              </header>
+              <p class="panel__text">
+                Compare these four symbols on both screens. If they differ, end the session.
+              </p>
+              <div class="sas" id="host-sas" aria-label="Verification symbols"></div>
+              <p class="sas__code">Safety number <code id="host-sas-code">······</code></p>
+              <div class="row" id="host-verify-actions">
+                <button class="btn btn--primary btn--sm" id="host-verify-ok" type="button">
+                  They match
+                </button>
+                <button class="btn btn--danger-quiet btn--sm" id="host-verify-abort" type="button">
+                  Abort
+                </button>
+              </div>
+            </section>
+
+            <section class="panel" id="host-status-panel">
+              <header class="panel__head">
+                <h3>Session</h3>
+              </header>
+              <dl class="facts">
+                <div><dt>Role</dt><dd>Host · sender</dd></div>
+                <div><dt>Session</dt><dd id="host-session-id">—</dd></div>
+                <div><dt>Follower</dt><dd id="host-peer-name">Waiting…</dd></div>
+                <div><dt>Delivered</dt><dd id="host-delivery">0 readings</dd></div>
+                <div><dt>Round trip</dt><dd id="host-rtt">—</dd></div>
+                <div><dt>Cipher</dt><dd id="host-cipher">AES-256-GCM</dd></div>
+              </dl>
+              <button class="btn btn--danger btn--block" id="host-end" type="button" hidden>
+                End session &amp; wipe keys
+              </button>
+              <p class="trust-note">
+                Readings are sealed with a fresh session key and held in memory only. Ending the
+                session drops the key, the history and the code.
+              </p>
+            </section>
+          </aside>
+        </div>
+
+        <section class="panel live" id="host-live" hidden>
+          <div>
+            <p class="live__label">Sharing now</p>
+            <div class="live__value">
+              <b id="host-live-value">—</b>
+              <span id="host-live-unit">mg/dL</span>
+              <span id="host-live-arrow" style="font-size: 32px; color: var(--sage)">→</span>
+            </div>
+            <p class="live__meta" id="host-live-meta">Waiting for the first reading…</p>
+
+            <div id="host-live-manual" hidden style="margin-top: 18px">
+              <label class="label" for="host-live-manual-value">Send a manual reading</label>
+              <div class="row" style="margin-top: 8px">
+                <input
+                  class="input input--num"
+                  id="host-live-manual-value"
+                  type="number"
+                  min="20"
+                  max="600"
+                  step="1"
+                  value="124"
+                  inputmode="numeric"
+                  style="width: 110px"
+                  aria-label="Glucose in mg/dL"
+                />
+                <select class="input" id="host-live-manual-trend" style="width: auto" aria-label="Trend">
+                  <option value="flat">Steady →</option>
+                  <option value="slantUp">Rising slowly ↗</option>
+                  <option value="up">Rising ↑</option>
+                  <option value="doubleUp">Rising fast ↑↑</option>
+                  <option value="slantDown">Falling slowly ↘</option>
+                  <option value="down">Falling ↓</option>
+                  <option value="doubleDown">Falling fast ↓↓</option>
+                </select>
+                <button class="btn btn--primary btn--sm" id="host-live-send" type="button">
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="live__chart">
+            <canvas id="host-chart" aria-label="Recently shared readings"></canvas>
+          </div>
+        </section>
+      </section>
+
+      <!-- ----------------------------------------------------------- guest -->
+      <section id="view-guest" class="flow" aria-labelledby="guest-title" hidden>
+        <div class="flow__head">
+          <button class="back" id="guest-back" type="button">← Change role</button>
+          <h2 id="guest-title" class="display display--sm">Follow glucose</h2>
+          <span class="badge" id="guest-session-tag" data-tone="muted" hidden>Encrypted session</span>
+        </div>
+
+        <div class="pair-grid" id="guest-pair">
+          <div class="stack">
+            <section class="panel" id="guest-invite-panel">
+              <header class="panel__head">
+                <h3><span class="stepnum">1</span> Open the invite</h3>
+              </header>
+              <p class="panel__text">
+                Paste the code the host sent you, or open their link directly. Nothing is sent
+                anywhere until you paste their reply back.
+              </p>
+              <textarea
+                id="guest-offer"
+                class="code"
+                rows="4"
+                spellcheck="false"
+                placeholder="SP1g…"
+                aria-label="Pairing code from the host"
+              ></textarea>
+              <div class="row" style="margin-top: 12px">
+                <button class="btn btn--primary" id="guest-accept" type="button">Continue</button>
+                <span class="note" id="guest-accept-note" role="status"></span>
+              </div>
+              <p class="error" id="guest-offer-error" role="alert" hidden></p>
+            </section>
+
+            <section class="panel" id="guest-pin-panel" hidden>
+              <header class="panel__head">
+                <h3><span class="stepnum">2</span> Pairing PIN</h3>
+              </header>
+              <p class="panel__text">This session is protected with a 4-digit PIN from the host.</p>
+              <div class="row">
+                <input
+                  class="input input--pin"
+                  id="guest-pin"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="4"
+                  placeholder="••••"
+                  aria-label="Pairing PIN"
+                />
+                <button class="btn btn--primary" id="guest-pin-submit" type="button">Unlock</button>
+              </div>
+              <p class="error" id="guest-pin-error" role="alert" hidden></p>
+            </section>
+
+            <section class="panel" id="guest-answer-panel" hidden>
+              <header class="panel__head">
+                <h3><span class="stepnum">3</span> Send this reply back</h3>
+                <span class="badge" data-tone="muted">Single use</span>
+              </header>
+              <p class="panel__text">
+                Copy the reply code and send it to the host through any channel. Keep this tab open
+                — the tunnel opens the moment they paste it.
+              </p>
+              <div class="invite">
+                <div class="qr" id="guest-qr"></div>
+                <div>
+                  <label class="label" for="guest-answer-code">Reply code</label>
+                  <textarea
+                    id="guest-answer-code"
+                    class="code"
+                    rows="5"
+                    readonly
+                    spellcheck="false"
+                    aria-label="Reply code to send back"
+                  ></textarea>
+                  <div class="row">
+                    <button class="btn btn--sm" id="guest-copy-code" type="button">
+                      Copy reply code
+                    </button>
+                  </div>
+                  <p class="note" id="guest-copy-note" role="status"></p>
+                </div>
+              </div>
+              <p class="error" id="guest-answer-error" role="alert" hidden></p>
+            </section>
+          </div>
+
+          <aside class="stack">
+            <section class="panel panel--verify" id="guest-verify" hidden>
+              <header class="panel__head">
+                <h3>Verify the tunnel</h3>
+                <span class="badge" data-tone="warn" id="guest-verify-badge">Unverified</span>
+              </header>
+              <p class="panel__text">
+                These symbols must match the host's screen exactly. Mismatch means someone is in
+                the middle — abort.
+              </p>
+              <div class="sas" id="guest-sas" aria-label="Verification symbols"></div>
+              <p class="sas__code">Safety number <code id="guest-sas-code">······</code></p>
+              <div class="row" id="guest-verify-actions">
+                <button class="btn btn--primary btn--sm" id="guest-verify-ok" type="button">
+                  They match
+                </button>
+                <button class="btn btn--danger-quiet btn--sm" id="guest-verify-abort" type="button">
+                  Abort
+                </button>
+              </div>
+            </section>
+
+            <section class="panel" id="guest-status-panel">
+              <header class="panel__head">
+                <h3>Session</h3>
+              </header>
+              <dl class="facts">
+                <div><dt>Role</dt><dd>Guest · receiver</dd></div>
+                <div><dt>Host</dt><dd id="guest-host-name">Waiting…</dd></div>
+                <div><dt>Session</dt><dd id="guest-session-id">—</dd></div>
+                <div><dt>Received</dt><dd id="guest-msgs">0 readings</dd></div>
+                <div><dt>Cipher</dt><dd id="guest-cipher">AES-256-GCM</dd></div>
+              </dl>
+              <button class="btn btn--danger btn--block" id="guest-end" type="button" hidden>
+                Leave &amp; wipe keys
+              </button>
+              <p class="trust-note">
+                No account, no history, no upload. Closing this tab erases everything the session
+                received.
+              </p>
+            </section>
+          </aside>
+        </div>
+
+        <section class="dash" id="guest-dash" hidden>
+          <div class="dash__head">
+            <div>
+              <p class="eyebrow">Following</p>
+              <h2 id="guest-peer-name">…</h2>
+            </div>
+            <div class="dash__badges">
+              <span class="badge" id="guest-link-badge" data-tone="warn">Connecting…</span>
+              <span class="badge" id="guest-dash-verified" data-tone="warn">Unverified</span>
+            </div>
+          </div>
+
+          <div class="dash__grid">
+            <div class="stack">
+              <article class="panel glucose" id="glucose-card">
+              <div class="glucose__top">
+                <div class="glucose__value">
+                  <b id="guest-value">—</b>
+                  <span class="glucose__unit" id="guest-unit">mg/dL</span>
+                </div>
+                <div class="glucose__trend">
+                  <span class="arrow" id="guest-arrow" aria-hidden="true">→</span>
+                  <span class="delta" id="guest-delta">—</span>
+                </div>
+              </div>
+
+              <p class="glucose__age">
+                <span class="age-dot" aria-hidden="true"></span>
+                <span id="guest-age">Waiting for the first reading…</span>
+              </p>
+
+              <div class="alert" id="guest-alert" role="status" hidden></div>
+
+              <div class="chart-wrap">
+                <canvas id="guest-chart" aria-label="Glucose readings over time"></canvas>
+              </div>
+
+              <div class="tir">
+                <div class="tir__bar" aria-hidden="true">
+                  <span class="tir__low" id="tir-low" style="width: 0%"></span>
+                  <span class="tir__in" id="tir-in" style="width: 100%"></span>
+                  <span class="tir__high" id="tir-high" style="width: 0%"></span>
+                </div>
+                <ul class="tir__legend">
+                  <li><i style="background: #256b53"></i>In range <span id="tir-in-pct">100%</span></li>
+                  <li><i style="background: #dea04a"></i>High <span id="tir-high-pct">0%</span></li>
+                  <li><i style="background: #d2674f"></i>Low <span id="tir-low-pct">0%</span></li>
+                  <li style="margin-left: auto" id="guest-range-note">70–180 mg/dL</li>
+                </ul>
+              </div>
+              </article>
+
+              <section class="panel">
+                <header class="panel__head">
+                  <h3>Connection</h3>
+                </header>
+                <dl class="facts">
+                  <div><dt>State</dt><dd id="guest-state">Waiting</dd></div>
+                  <div><dt>Verified</dt><dd id="guest-verified-state">No</dd></div>
+                  <div><dt>Received</dt><dd id="guest-received">0</dd></div>
+                  <div><dt>Last update</dt><dd id="guest-last">—</dd></div>
+                </dl>
+                <p class="trust-note">
+                  If the host closes the tab, this screen stops receiving immediately. Nothing is
+                  buffered anywhere.
+                </p>
+              </section>
+            </div>
+
+            <aside class="stack">
+              <div id="guest-dash-verify-slot"></div>
+
+              <section class="panel">
+                <header class="panel__head">
+                  <h3>Preferences</h3>
+                </header>
+                <div class="prefs">
+                  <div class="pref-row">
+                    <span id="guest-unit-label">Display unit</span>
+                    <div class="segmented" role="radiogroup" aria-labelledby="guest-unit-label">
+                      <button
+                        class="segmented__btn is-active"
+                        data-unit="mgdl"
+                        role="radio"
+                        aria-checked="true"
+                        type="button"
+                      >
+                        mg/dL
+                      </button>
+                      <button
+                        class="segmented__btn"
+                        data-unit="mmol"
+                        role="radio"
+                        aria-checked="false"
+                        type="button"
+                      >
+                        mmol/L
+                      </button>
+                    </div>
+                  </div>
+                  <div class="pref-row">
+                    <label for="guest-low">Low alert</label>
+                    <input class="input input--tiny" id="guest-low" type="number" step="1" min="20" max="200" />
+                  </div>
+                  <div class="pref-row">
+                    <label for="guest-high">High alert</label>
+                    <input class="input input--tiny" id="guest-high" type="number" step="1" min="100" max="500" />
+                  </div>
+                </div>
+                <p class="trust-note">
+                  Thresholds and unit stay on this device in localStorage. They are never sent to
+                  the host.
+                </p>
+              </section>
+
+            </aside>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="appfoot">
+      <div class="appfoot__inner">
+        <span>Not a medical device. Keep your CGM's own alarms enabled.</span>
+        <span>Session data is memory-only · <a href="./index.html">About SokeriPeer</a></span>
+      </div>
+    </footer>
+
+    <noscript>
+      <div class="shell">
+        <p class="error">SokeriPeer needs JavaScript for WebRTC and Web Crypto.</p>
+      </div>
+    </noscript>
+  </body>
+</html>
