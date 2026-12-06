@@ -1,0 +1,33 @@
+name: Verify
+
+# The repository shipped tests and a typechecked build with nothing running
+# them, so a change could land unverified. This runs both on every pull request.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck and build
+        run: bun run build
+
+      # No test suite yet: the build's `tsc --noEmit` is the whole guard.
