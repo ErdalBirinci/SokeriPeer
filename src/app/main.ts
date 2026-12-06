@@ -1,5 +1,6 @@
 import '../styles/base.css';
 import '../styles/app.css';
+import { registerServiceWorker } from '../pwa';
 
 import { GlucoseChart, type ChartPoint } from './chart';
 import {
@@ -1043,3 +1044,5 @@ if (!('crypto' in window) || !window.isSecureContext) {
   setStatus('error', 'Requires HTTPS');
   toast('SokeriPeer needs a secure context (HTTPS or localhost) for Web Crypto and WebRTC.');
 }
+
+registerServiceWorker();
