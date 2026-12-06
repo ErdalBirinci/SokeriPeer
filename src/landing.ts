@@ -1,5 +1,6 @@
 import './styles/base.css';
 import './styles/landing.css';
+import { registerServiceWorker } from './pwa';
 
 const nav = document.getElementById('nav');
 
@@ -66,3 +67,5 @@ document.querySelectorAll<HTMLElement>('[data-mini-qr]').forEach(buildMiniQr);
 
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());
+
+registerServiceWorker();
