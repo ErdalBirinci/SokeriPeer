@@ -122,6 +122,63 @@ function asError(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong.';
 }
 
+
+/**
+ * A WebRTC connection reports "disconnected" for a moment when a phone changes
+ * network, without the channel being gone. Treating that as a failure would end a
+ * working pair; ignoring it leaves the follower looking at a stale number. So the
+ * interruption is reported, given a grace period of two ping intervals, and only
+ * then does the session end.
+ */
+const RECOVER_GRACE_MS = 25_000;
+
+interface ConnectionHooks {
+  interrupted(): void;
+  restored(): void;
+  failed(): void;
+}
+
+function watchConnection(pc: RTCPeerConnection, hooks: ConnectionHooks): () => void {
+  let timer: number | null = null;
+
+  const stop = (): void => {
+    if (timer === null) return;
+    window.clearTimeout(timer);
+    timer = null;
+  };
+
+  const onChange = (): void => {
+    switch (pc.connectionState) {
+      case 'disconnected':
+        if (timer !== null) return;
+        hooks.interrupted();
+        timer = window.setTimeout(() => {
+          timer = null;
+          hooks.failed();
+        }, RECOVER_GRACE_MS);
+        break;
+      case 'connected':
+        if (timer !== null) {
+          stop();
+          hooks.restored();
+        }
+        break;
+      case 'failed':
+        stop();
+        hooks.failed();
+        break;
+      default:
+        break;
+    }
+  };
+
+  pc.addEventListener('connectionstatechange', onChange);
+  return () => {
+    stop();
+    pc.removeEventListener('connectionstatechange', onChange);
+  };
+}
+
 export class HostSession {
   private inviteCodeValue = '';
   private inviteUrlValue = '';
@@ -135,6 +192,7 @@ export class HostSession {
   private pingSentAt = 0;
   private connectTimer: number | null = null;
   private peerNameValue = 'Follower';
+  private stopWatching: (() => void) | null = null;
 
   sas: Sas | null = null;
   sentCount = 0;
@@ -172,11 +230,15 @@ export class HostSession {
     const dc = this.pc.createDataChannel('sokeripeer', { ordered: true });
     this.attachChannel(dc);
 
-    this.pc.addEventListener('connectionstatechange', () => {
-      const state = this.pc.connectionState;
-      if (state === 'failed') {
-        this.fail('The direct connection failed. A strict NAT or firewall may be blocking it.');
-      }
+    this.stopWatching = watchConnection(this.pc, {
+      interrupted: () =>
+        this.options.events.phase(
+          'connecting',
+          'The connection dropped. Reconnecting — a phone switching between Wi-Fi and mobile data does this.',
+        ),
+      restored: () => this.options.events.phase(this.authenticated ? 'live' : 'open', 'Reconnected.'),
+      failed: () =>
+        this.fail('The direct connection failed. A strict NAT or firewall may be blocking it.'),
     });
 
     const offer = await this.pc.createOffer();
@@ -391,6 +453,9 @@ export class HostSession {
     if (this.disposed) return;
     this.disposed = true;
 
+    this.stopWatching?.();
+    this.stopWatching = null;
+
     if (this.connectTimer !== null) {
       window.clearTimeout(this.connectTimer);
       this.connectTimer = null;
@@ -428,6 +493,7 @@ export class GuestSession {
   private hostNameValue = 'Host';
   private pinValue: string | null = null;
   private connectTimer: number | null = null;
+  private stopWatching: (() => void) | null = null;
 
   sas: Sas | null = null;
   receivedCount = 0;
@@ -463,10 +529,15 @@ export class GuestSession {
     pc.addEventListener('datachannel', (event) => {
       session.attachChannel(event.channel);
     });
-    pc.addEventListener('connectionstatechange', () => {
-      if (pc.connectionState === 'failed') {
-        session.fail('The direct connection failed. A strict NAT or firewall may be blocking it.');
-      }
+    session.stopWatching = watchConnection(pc, {
+      interrupted: () =>
+        events.phase(
+          'connecting',
+          'The connection dropped. Reconnecting — a phone switching between Wi-Fi and mobile data does this.',
+        ),
+      restored: () => events.phase(session.authenticated ? 'live' : 'open', 'Reconnected.'),
+      failed: () =>
+        session.fail('The direct connection failed. A strict NAT or firewall may be blocking it.'),
     });
 
     await pc.setRemoteDescription({ type: 'offer', sdp: payload.sdp });
@@ -632,6 +703,9 @@ export class GuestSession {
   private teardown(reason: string): void {
     if (this.disposed) return;
     this.disposed = true;
+
+    this.stopWatching?.();
+    this.stopWatching = null;
 
     if (this.connectTimer !== null) {
       window.clearTimeout(this.connectTimer);
