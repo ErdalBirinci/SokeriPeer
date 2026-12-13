@@ -25,7 +25,7 @@ const ICE_SERVERS: RTCIceServer[] = [
   { urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] },
 ];
 
-const GATHER_TIMEOUT_MS = 6000;
+const GATHER_TIMEOUT_MS = 4000;
 const CONNECT_TIMEOUT_MS = 25_000;
 const MAX_FRAME_LENGTH = 24_000;
 
@@ -115,7 +115,9 @@ function waitForIce(pc: RTCPeerConnection, timeoutMs = GATHER_TIMEOUT_MS): Promi
 }
 
 function createPeerConnection(): RTCPeerConnection {
-  return new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  // A small candidate pool starts gathering before the first offer, which
+  // shortens the wait between pressing Create and seeing the invite.
+  return new RTCPeerConnection({ iceServers: ICE_SERVERS, iceCandidatePoolSize: 2 });
 }
 
 function asError(error: unknown): string {
@@ -179,6 +181,21 @@ function watchConnection(pc: RTCPeerConnection, hooks: ConnectionHooks): () => v
   };
 }
 
+// The key pair is independent of the name and PIN, so it can be generated as
+// soon as the host role is chosen. A consumed bundle is replaced on the next
+// attempt; a failed attempt never reuses private key material.
+let prewarmedBundle: Promise<KeyBundle> | null = null;
+
+export function prewarmHostKeys(): void {
+  prewarmedBundle ??= createKeyBundle();
+}
+
+function takeHostKeys(): Promise<KeyBundle> {
+  const bundle = prewarmedBundle ?? createKeyBundle();
+  prewarmedBundle = null;
+  return bundle;
+}
+
 export class HostSession {
   private inviteCodeValue = '';
   private inviteUrlValue = '';
@@ -206,7 +223,7 @@ export class HostSession {
   ) {}
 
   static async create(options: HostOptions): Promise<HostSession> {
-    const bundle = await createKeyBundle();
+    const bundle = await takeHostKeys();
     const sessionId = randomId(16);
     const pc = createPeerConnection();
     const session = new HostSession(options, sessionId, bundle, pc);

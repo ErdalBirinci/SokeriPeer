@@ -782,3 +782,39 @@
     white-space: normal;
   }
 }
+
+.scan-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.scan-dialog::backdrop {
+  background: rgba(20, 16, 12, 0.62);
+}
+
+.scan-dialog h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.scan-dialog video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 14px 0;
+  border-radius: 12px;
+  background: #16120e;
+  object-fit: cover;
+}
+
+.scan-dialog .row {
+  margin-top: 14px;
+}
+
+.appfoot {
+  padding-bottom: calc(34px + env(safe-area-inset-bottom));
+}

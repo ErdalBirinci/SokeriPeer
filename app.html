@@ -13,10 +13,12 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preload" href="/src/styles/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/styles/fonts/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin />
     <script type="module" src="/src/app/main.ts"></script>
   </head>
   <body>
-    <a class="family-link" href="https://erdalbirinci.github.io/SokeriLabs/" aria-label="Sokeri Labs home">Sokeri Labs</a>
+    <a class="skip-link" href="#main">Skip to role choice</a>
     <header class="appbar">
       <div class="appbar__inner">
         <a class="brand" href="./index.html" aria-label="SokeriPeer home">
@@ -39,7 +41,7 @@
       </div>
     </header>
 
-    <main class="shell">
+    <main class="shell" id="main" tabindex="-1">
       <!-- ---------------------------------------------------------- choose -->
       <section id="view-choose" class="choose" aria-labelledby="choose-title">
         <p class="eyebrow">Local pairing</p>
@@ -167,6 +169,7 @@
               <button class="btn btn--primary btn--block" id="host-create" type="button">
                 Create one-time pairing code
               </button>
+              <p class="note" id="host-create-note" role="status" aria-live="polite"></p>
               <p class="error" id="host-config-error" role="alert" hidden></p>
             </section>
 
@@ -180,8 +183,13 @@
                 details — never a reading. It dies with this session.
               </p>
 
+              <div class="row" style="margin-bottom: 12px">
+                <button class="btn btn--sm" id="host-qr-toggle" type="button" aria-expanded="false" aria-controls="host-qr-wrap">
+                  Show QR
+                </button>
+              </div>
               <div class="invite">
-                <div>
+                <div id="host-qr-wrap" hidden>
                   <div
                     class="qr"
                     id="host-qr"
@@ -216,8 +224,8 @@
                 <h3><span class="stepnum">3</span> Paste their reply</h3>
               </header>
               <p class="panel__text">
-                Their device turns the invite into a short reply code. Paste it here to finish the
-                tunnel.
+                Their device turns the invite into a reply code. It is long, so paste the whole
+                thing here to finish the tunnel.
               </p>
               <textarea
                 id="host-answer"
@@ -354,6 +362,7 @@
               ></textarea>
               <div class="row" style="margin-top: 12px">
                 <button class="btn btn--primary" id="guest-accept" type="button">Continue</button>
+                <button class="btn btn--sm" id="guest-scan" type="button">Scan QR</button>
                 <span class="note" id="guest-accept-note" role="status"></span>
               </div>
               <p class="error" id="guest-offer-error" role="alert" hidden></p>
@@ -580,9 +589,23 @@
     <footer class="appfoot">
       <div class="appfoot__inner">
         <span>Not a medical device. Keep your CGM's own alarms enabled.</span>
-        <span>Session data is memory-only · <a href="./index.html">About SokeriPeer</a></span>
+        <span>
+          Session data is memory-only · <a href="./index.html">About SokeriPeer</a> ·
+          <a href="https://erdalbirinci.github.io/SokeriLabs/">Sokeri Labs</a>
+        </span>
       </div>
     </footer>
+
+    <dialog class="scan-dialog" id="scan-dialog" aria-labelledby="scan-title">
+      <h2 id="scan-title">Scan the invite QR</h2>
+      <p class="panel__text">Point the camera at the host's QR code. Nothing is uploaded.</p>
+      <video id="scan-video" playsinline muted aria-label="Camera preview"></video>
+      <p class="note" id="scan-status" role="status"></p>
+      <p class="error" id="scan-error" role="alert" hidden></p>
+      <div class="row">
+        <button class="btn btn--primary" id="scan-cancel" type="button">Cancel</button>
+      </div>
+    </dialog>
 
     <noscript>
       <div class="shell">
