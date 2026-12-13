@@ -17,7 +17,8 @@ import {
 import { isTrend, TREND_META, type Message, type Reading, type Trend } from './protocol';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { renderQr } from './qr';
-import { asError, GuestSession, HostSession, type SessionEvents } from './session';
+import { canScanQr, scanQr } from './scan';
+import { asError, GuestSession, HostSession, prewarmHostKeys, type SessionEvents } from './session';
 import type { Sas } from './crypto';
 
 const el = <T extends HTMLElement = HTMLElement>(id: string): T =>
@@ -62,6 +63,9 @@ const hostSourceButtons = Array.from(
 const hostInvite = el('host-invite');
 const hostOfferCode = el<HTMLTextAreaElement>('host-offer-code');
 const hostQr = el('host-qr');
+const hostQrWrap = el('host-qr-wrap');
+const hostQrToggle = el<HTMLButtonElement>('host-qr-toggle');
+const hostCreateNote = el('host-create-note');
 const hostCopyLink = el<HTMLButtonElement>('host-copy-link');
 const hostCopyCode = el<HTMLButtonElement>('host-copy-code');
 const hostCopyNote = el('host-copy-note');
@@ -109,6 +113,13 @@ const guestAnswerPanel = el('guest-answer-panel');
 const guestAnswerCode = el<HTMLTextAreaElement>('guest-answer-code');
 const guestQr = el('guest-qr');
 const guestCopyCode = el<HTMLButtonElement>('guest-copy-code');
+const guestScan = el<HTMLButtonElement>('guest-scan');
+const scanDialog = el<HTMLDialogElement>('scan-dialog');
+const scanVideo = el<HTMLVideoElement>('scan-video');
+const scanStatus = el('scan-status');
+const scanError = el('scan-error');
+const scanCancel = el<HTMLButtonElement>('scan-cancel');
+let stopScan: (() => void) | null = null;
 const guestCopyNote = el('guest-copy-note');
 const guestAnswerError = el('guest-answer-error');
 const guestSessionTag = el('guest-session-tag');
@@ -371,6 +382,9 @@ function guestEvents(): SessionEvents {
 /* ------------------------------------------------------------------- host */
 function beginHost(): void {
   previousMgdl = null;
+  // The key pair does not depend on the name or the PIN, so it can be made
+  // while the host fills the form instead of after the button press.
+  prewarmHostKeys();
   setView('host');
   setStatus('idle', 'Not paired');
   hostName.focus({ preventScroll: true });
@@ -387,7 +401,13 @@ async function createHostSession(): Promise<void> {
   }
 
   hostCreate.disabled = true;
-  hostCreate.textContent = 'Creating…';
+  hostCreate.textContent = 'Generating keys…';
+  hostCreateNote.textContent = 'Generating a one-time key pair…';
+  const stageTimer = window.setTimeout(() => {
+    if (host) return;
+    hostCreate.textContent = 'Gathering network addresses…';
+    hostCreateNote.textContent = 'This can take a few seconds on a strict network.';
+  }, 650);
 
   try {
     const session = await HostSession.create({
@@ -411,8 +431,10 @@ async function createHostSession(): Promise<void> {
   } catch (error) {
     showError(hostConfigError, asError(error));
   } finally {
+    window.clearTimeout(stageTimer);
     hostCreate.disabled = Boolean(host);
     hostCreate.textContent = host ? 'Session is active' : 'Create one-time pairing code';
+    hostCreateNote.textContent = '';
   }
 }
 
@@ -902,6 +924,14 @@ function bindEvents(): void {
     void createHostSession();
   });
 
+  hostQrToggle.addEventListener('click', () => {
+    const show = hostQrWrap.hidden;
+    hostQrWrap.hidden = !show;
+    hostQrToggle.setAttribute('aria-expanded', String(show));
+    hostQrToggle.textContent = show ? 'Hide QR' : 'Show QR';
+    if (show) hostQr.focus({ preventScroll: true });
+  });
+
   hostQr.addEventListener('click', () => openQrWindow(hostQr));
   hostQr.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -946,6 +976,21 @@ function bindEvents(): void {
 
   guestAccept.addEventListener('click', () => {
     void acceptInvite();
+  });
+
+  guestScan.addEventListener('click', () => {
+    void openScanner();
+  });
+
+  scanCancel.addEventListener('click', () => scanDialog.close());
+  scanDialog.addEventListener('click', (event) => {
+    if (event.target === scanDialog) scanDialog.close();
+  });
+  scanDialog.addEventListener('close', () => {
+    stopScan?.();
+    stopScan = null;
+    scanStatus.textContent = '';
+    scanVideo.srcObject = null;
   });
 
   guestCopyCode.addEventListener('click', () => {
@@ -1033,6 +1078,59 @@ function initFromHash(): void {
   } else if (hash === 'follow') {
     beginGuest();
   }
+}
+
+function extractInvite(raw: string): string | null {
+  const value = raw.trim();
+  const marker = '#join=';
+  if (value.includes(marker)) {
+    try {
+      return decodeURIComponent(value.slice(value.indexOf(marker) + marker.length));
+    } catch {
+      return null;
+    }
+  }
+  return value.startsWith('SP1') ? value : null;
+}
+
+async function openScanner(): Promise<void> {
+  hideError(scanError);
+  hideError(guestOfferError);
+  if (!canScanQr()) {
+    showError(guestOfferError, 'This browser cannot scan QR codes. Paste the invite code instead.');
+    guestOffer.focus({ preventScroll: true });
+    return;
+  }
+
+  scanStatus.textContent = 'Starting the camera…';
+  scanDialog.showModal();
+  const stop = await scanQr(
+    scanVideo,
+    (raw) => {
+      const code = extractInvite(raw);
+      if (!code) {
+        scanDialog.close();
+        showError(guestOfferError, 'That QR is not a SokeriPeer invite. Ask the host for their invite.');
+        guestOffer.focus({ preventScroll: true });
+        return;
+      }
+      guestOffer.value = code;
+      scanDialog.close();
+      guestAcceptNote.textContent = 'Invite scanned. Press Continue.';
+      guestAccept.focus({ preventScroll: true });
+    },
+    (message) => {
+      scanStatus.textContent = message;
+    },
+  );
+
+  // The dialog may have been closed while the camera was starting. In that
+  // case release the camera now instead of leaving it running behind the page.
+  if (!scanDialog.open) {
+    stop();
+    return;
+  }
+  stopScan = stop;
 }
 
 applyPrefs();
